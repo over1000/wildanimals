@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Learning - Fixed Mobile</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jQuery-rwdImageMaps/1.6/jquery.rwdImageMaps.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; text-align: center; background-color: #ffffff; font-family: sans-serif; }
+        .instruction { background: #333; color: white; padding: 10px; font-size: 14px; position: relative; z-index: 2000; }
+        
+        /* الحاوية يجب أن تكون مضبوطة بدقة */
+        .image-container { 
+            position: relative; 
+            display: inline-block; 
+            margin: 20px auto; 
+            max-width: 100%;
+        }
+
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            z-index: 1;
+        }
+
+        /* مربع التركيز المطور */
+        #highlight-box {
+            position: absolute;
+            pointer-events: none;
+            /* استخدام shadow ضخم لتغطية الشاشة */
+            box-shadow: 0 0 0 5000px rgba(0, 0, 0, 0.7); 
+            z-index: 1000;
+            display: none;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* إخفاء أي زيادة خارج الحاوية لضمان عدم ظهور شريط تمرير */
+        .outer-wrapper { overflow: hidden; position: relative; width: 100%; }
+
+        area { cursor: pointer; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="instruction">أنقر على مكبر الصوت او الكلمة لسماع النطق</div>
+
+    <div class="outer-wrapper">
+        <div class="image-container" id="container">
+            <div id="highlight-box"></div>
+            <img src="wildanimals.png" usemap="#image-map" id="colorImage">
+            <map name="image-map">
+    <area onclick="speak('WILD ANIMALS', this)" coords="215,122,1131,246" shape="rect">
+    <area onclick="speak('SQUIRREL', this)" coords="16,456,439,556" shape="rect">
+    <area onclick="speak('LION', this)" coords="634,532,896,628" shape="rect">
+    <area onclick="speak('GIRAFFE', this)" coords="932,688,1316,790" shape="rect">
+    <area onclick="speak('LLAMA', this)" coords="313,692,525,814" shape="rect">
+    <area onclick="speak('OSTRICH', this)" coords="538,752,892,854" shape="rect">
+    <area onclick="speak('MEERKAT', this)" coords="61,817,452,877" shape="rect">
+    <area onclick="speak('KANGAROO', this)" coords="545,961,982,1046" shape="rect">
+    <area onclick="speak('CROCODILE', this)" coords="93,1021,536,1116" shape="rect">
+    <area onclick="speak('BEAR', this)" coords="1029,993,1338,1099" shape="rect">
+    <area onclick="speak('PORCUPINE', this)" coords="838,1255,379,1319" shape="rect">
+    <area onclick="speak('PENGUIN', this)" coords="1071,1322,744,1379" shape="rect">
+    <area onclick="speak('KOALA', this)" coords="1076,1338,1387,1429" shape="rect">
+    <area onclick="speak('GORILLA', this)" coords="1034,1392,660,1473" shape="rect">
+    <area onclick="speak('RHINOCEROS', this)" coords="546,1378,41,1463" shape="rect">
+    <area onclick="speak('MONKEY', this)" coords="1006,1670,1266,1825" shape="rect">
+    <area onclick="speak('FROG', this)" coords="994,1694,818,1840" shape="rect">
+    <area onclick="speak('HIPPOPOTAMUS', this)" coords="148,1678,640,1849" shape="rect">
+</map>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#colorImage').rwdImageMaps();
+            
+            document.body.addEventListener('touchstart', function() {
+                window.speechSynthesis.getVoices();
+            }, {once: true});
+        });
+
+        function speak(word, element) {
+            window.speechSynthesis.cancel();
+            var msg = new SpeechSynthesisUtterance(word);
+            msg.lang = 'en-US';
+            msg.rate = 0.9;
+
+            msg.onend = function() {
+                document.getElementById('highlight-box').style.display = 'none';
+            };
+            
+            window.speechSynthesis.speak(msg);
+
+            // استدعاء وظيفة التظليل مع تأخير بسيط لضمان دقة الحسابات على الموبايل
+            setTimeout(function() {
+                showHighlight(element);
+            }, 10);
+        }
+
+        function showHighlight(areaElement) {
+            var img = document.getElementById('colorImage');
+            var highlight = document.getElementById('highlight-box');
+            
+            // قراءة الإحداثيات الحالية (التي تم تعديلها بواسطة مكتبة rwdImageMaps)
+            var currentCoords = areaElement.coords.split(',');
+            var xCoords = [], yCoords = [];
+
+            for (var i = 0; i < currentCoords.length; i += 2) {
+                xCoords.push(parseFloat(currentCoords[i]));
+                yCoords.push(parseFloat(currentCoords[i+1]));
+            }
+
+            var minX = Math.min(...xCoords);
+            var maxX = Math.max(...xCoords);
+            var minY = Math.min(...yCoords);
+            var maxY = Math.max(...yCoords);
+
+            // تحديد الموقع بدقة متناهية بالنسبة للحاوية
+            highlight.style.left = minX + "px";
+            highlight.style.top = minY + "px";
+            highlight.style.width = (maxX - minX) + "px";
+            highlight.style.height = (maxY - minY) + "px";
+            
+            highlight.style.display = "block";
+        }
+    </script>
+</body>
+</html>
